@@ -96,7 +96,12 @@ def reliability_table(
     return pd.DataFrame(rows)
 
 
-def plot_reliability(curves: dict[str, tuple[pd.Series | np.ndarray, np.ndarray]], path: Path, n_bins: int = 10) -> None:
+def plot_reliability(
+    curves: dict[str, tuple[pd.Series | np.ndarray, np.ndarray]],
+    path: Path,
+    n_bins: int = 10,
+    title: str = "Held-out reliability curve",
+) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     fig, ax = plt.subplots(figsize=(7, 6))
     ax.plot([0, 1], [0, 1], linestyle="--", color="#555555", linewidth=1, label="perfect calibration")
@@ -113,7 +118,7 @@ def plot_reliability(curves: dict[str, tuple[pd.Series | np.ndarray, np.ndarray]
             color=palette[idx % len(palette)],
             label=label,
         )
-    ax.set_title("Held-out reliability curve")
+    ax.set_title(title)
     ax.set_xlabel("Predicted P(home win)")
     ax.set_ylabel("Observed home win rate")
     ax.set_xlim(0, 1)
@@ -123,4 +128,3 @@ def plot_reliability(curves: dict[str, tuple[pd.Series | np.ndarray, np.ndarray]
     fig.tight_layout()
     fig.savefig(path, dpi=160)
     plt.close(fig)
-
