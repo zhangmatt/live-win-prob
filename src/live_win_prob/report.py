@@ -61,6 +61,9 @@ def write_metrics_markdown(
     reliability_plot: Path,
     replay_plot: Path,
     quote_csv: Path,
+    event_block: str,
+    event_reliability_plot: Path,
+    event_quote_csv: Path,
 ) -> None:
     path.write_text(
         "\n".join(
@@ -71,9 +74,15 @@ def write_metrics_markdown(
                 block,
                 "```",
                 "",
+                "```text",
+                event_block,
+                "```",
+                "",
                 f"- Reliability plot: [{reliability_plot.as_posix()}]({reliability_plot.as_posix()})",
                 f"- Live replay plot: [{replay_plot.as_posix()}]({replay_plot.as_posix()})",
                 f"- Replay quotes: [{quote_csv.as_posix()}]({quote_csv.as_posix()})",
+                f"- Next-score reliability: [{event_reliability_plot.as_posix()}]({event_reliability_plot.as_posix()})",
+                f"- Next-score quotes: [{event_quote_csv.as_posix()}]({event_quote_csv.as_posix()})",
                 "",
             ]
         ),

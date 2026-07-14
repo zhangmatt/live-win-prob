@@ -1,6 +1,8 @@
 .PHONY: metrics test fixture fixture-metrics clean
 
 CONFIG ?= configs/nfl_real.yaml
+export MPLCONFIGDIR := artifacts/.matplotlib
+export MPLBACKEND := Agg
 
 fixture:
 	PYTHONPATH=src python3 scripts/build_fixture.py

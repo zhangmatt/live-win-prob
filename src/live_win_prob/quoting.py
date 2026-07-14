@@ -60,3 +60,17 @@ def add_quotes(frame: pd.DataFrame, probability_col: str = "home_win_probability
     quoted["away_bid"] = [quote.away_bid for quote in quotes]
     quoted["away_ask"] = [quote.away_ask for quote in quotes]
     return quoted
+
+
+def add_binary_quotes(
+    frame: pd.DataFrame,
+    probability_col: str,
+    edge_bps: float = 150.0,
+) -> pd.DataFrame:
+    quoted = frame.copy()
+    quotes = [quote_binary_contract(prob, edge_bps=edge_bps) for prob in quoted[probability_col]]
+    quoted["yes_bid"] = [quote.yes_bid for quote in quotes]
+    quoted["yes_ask"] = [quote.yes_ask for quote in quotes]
+    quoted["no_bid"] = [quote.no_bid for quote in quotes]
+    quoted["no_ask"] = [quote.no_ask for quote in quotes]
+    return quoted

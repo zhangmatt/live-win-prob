@@ -10,6 +10,7 @@ from live_win_prob.calibration import ProbabilityCalibrator, classification_metr
 from live_win_prob.config import AppConfig, load_config
 from live_win_prob.data import build_event_table, load_raw_pbp, save_event_table
 from live_win_prob.features import build_feature_frame
+from live_win_prob.in_game_events.pipeline import run_next_score_pipeline
 from live_win_prob.model import explicit_time_ordered_game_split, make_gbm_model, make_logistic_model
 from live_win_prob.quoting import add_quotes
 from live_win_prob.report import ModelResult, build_resume_metrics_block, plot_live_replay, write_metrics_markdown
@@ -93,14 +94,18 @@ def run_metrics(config: AppConfig) -> str:
         sport=config.sport,
         data_source=config.data_source,
     )
+    event_result = run_next_score_pipeline(raw, features, config)
     write_metrics_markdown(
         Path("metrics.md"),
         block=block,
         reliability_plot=reliability_plot,
         replay_plot=replay_plot,
         quote_csv=quote_csv,
+        event_block=event_result.metrics_block,
+        event_reliability_plot=event_result.reliability_plot,
+        event_quote_csv=event_result.quote_csv,
     )
-    return block
+    return f"{block}\n\n{event_result.metrics_block}"
 
 
 def _build_live_replay(config: AppConfig, split, estimator, calibrator) -> tuple[pd.DataFrame, Path, Path]:
