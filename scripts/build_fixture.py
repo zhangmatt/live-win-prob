@@ -103,6 +103,8 @@ def main() -> None:
                         "yardline_100": yardline_100,
                         "home_score": home_score,
                         "away_score": away_score,
+                        "total_home_score": home_score,
+                        "total_away_score": away_score,
                         "home_timeouts_remaining": home_timeouts,
                         "away_timeouts_remaining": away_timeouts,
                         "expected_points": round(float(ep_possession), 4),
@@ -164,4 +166,3 @@ def _timeouts_remaining(qtr: int, quarter_remaining: int, home: bool, game_no: i
 
 if __name__ == "__main__":
     main()
-

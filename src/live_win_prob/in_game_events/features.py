@@ -4,9 +4,7 @@ import numpy as np
 import pandas as pd
 
 from live_win_prob.features import FeatureSet
-
-
-NEXT_SCORE_TARGET = "next_score_by_possession"
+from live_win_prob.in_game_events.targets import NEXT_SCORE_TARGET
 
 
 def build_next_score_feature_set(base: FeatureSet, labels: pd.DataFrame) -> FeatureSet:
