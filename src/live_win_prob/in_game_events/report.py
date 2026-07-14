@@ -8,7 +8,7 @@ def build_event_metrics_block(split: SplitFrames, model_results: list[ModelResul
     lines = [
         "IN_GAME_EVENT_METRICS",
         "target: next_score_by_possession",
-        "target_definition: current pre-play possession team scores the next points in the game",
+        "target_definition: current pre-play possession team scores next before game end",
         f"train_seasons: {','.join(map(str, split.train_seasons))}",
         f"calibration_seasons: {','.join(map(str, split.calibration_seasons))}",
         f"test_seasons: {','.join(map(str, split.test_seasons))}",

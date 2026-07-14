@@ -41,6 +41,8 @@ def run_next_score_pipeline(raw: pd.DataFrame, base_features: FeatureSet, config
         },
         reliability_plot,
         title="Next-score contract reliability",
+        x_label="Predicted P(YES)",
+        y_label="Observed YES rate",
     )
 
     quotes, quote_csv = _build_event_quotes(fit, calibrated, config)
@@ -61,8 +63,8 @@ def _build_event_quotes(
     mask = (fit.split.meta_test["game_id"] == game_id).to_numpy()
     quotes = fit.split.meta_test.loc[mask].reset_index(drop=True).copy()
     quotes["event_outcome"] = fit.split.y_test.loc[mask].to_numpy()
-    quotes["raw_yes_probability"] = fit.test_probabilities["lightgbm"][mask]
-    quotes["yes_probability"] = calibrated.calibrated_test_probabilities["lightgbm"][mask]
+    quotes["yes_probability"] = fit.test_probabilities["lightgbm"][mask]
+    quotes["isotonic_yes_probability"] = calibrated.calibrated_test_probabilities["lightgbm"][mask]
     quotes = add_binary_quotes(quotes, "yes_probability", edge_bps=config.quote_edge_bps)
     quotes = quotes.sort_values("play_id").reset_index(drop=True)
 

@@ -101,6 +101,8 @@ def plot_reliability(
     path: Path,
     n_bins: int = 10,
     title: str = "Held-out reliability curve",
+    x_label: str = "Predicted P(home win)",
+    y_label: str = "Observed home win rate",
 ) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     fig, ax = plt.subplots(figsize=(7, 6))
@@ -119,8 +121,8 @@ def plot_reliability(
             label=label,
         )
     ax.set_title(title)
-    ax.set_xlabel("Predicted P(home win)")
-    ax.set_ylabel("Observed home win rate")
+    ax.set_xlabel(x_label)
+    ax.set_ylabel(y_label)
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1)
     ax.grid(True, alpha=0.25)
