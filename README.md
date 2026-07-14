@@ -1,70 +1,79 @@
 # NFL Live Win Probability
 
-Research pipeline mapping an NFL game snapshot to `P(home win)`. It evaluates on
-real nflfastR data and ships an offline fixture. The focus is calibration without leakage.
+Research pipeline for NFL match-outcome and next-score probabilities, trained on
+real nflfastR play-by-play with an offline fixture. The focus is calibration,
+chronological evaluation, and explicit point-in-time guarantees.
 
 ## Run
 
 ```bash
 python3 -m pip install -r requirements.txt
-make test                 # offline, deterministic fixture
+make test                 # offline fixture
 make metrics              # real data; network needed on first run
-make fixture-metrics      # small offline end-to-end smoke run
+make fixture-metrics      # offline end-to-end smoke run
 ```
 
-`make metrics` downloads selected nflfastR parquet columns, caches them in
-`data/raw/`, and regenerates `metrics.md` and `artifacts/`.
+Ignored raw/clean caches live under `data/`; `make metrics` regenerates reports.
 
-## Data and features
+## Data and point-in-time state
 
 Models fit on 2015-2021, isotonic calibration fits on 2022, and 2023-2024 is the
-untouched 568-game, 92,971-snapshot test set.
+untouched 568-game test set. Splits contain whole games with overlap assertions.
 
-| Event fields | Meaning |
+| Inputs | Fields |
 |---|---|
-| `game_id`, `play_id`, `season`, `period` | identity and ordering |
-| `home_score`, `away_score`, clocks | score and time at play start |
-| `posteam`, `down`, `ydstogo`, `yardline_100` | possession and situation |
-| timeouts, nflfastR `ep` | remaining resources and expected-points context |
-| `winner`, `home_win`, final scores | labels only; excluded from features |
+| Score and time | home score differential, game/quarter clock, period |
+| Possession and situation | possession, down, distance, field position |
+| Context | timeouts, nflfastR expected points, state interactions |
 
-nflfastR's total scores are shifted from end-of-play to match pre-play situation
-fields. Inputs are allow-listed; labels and IDs are prohibited. Chronological
-splits contain whole games, with assertions against overlap.
+nflfastR total scores describe the end of a play while situation fields describe
+its start. Scores are shifted within game before feature construction. Features
+are allow-listed; final scores, winners, IDs, and event labels cannot enter `X`.
 
-## Models and calibration
+## Match-outcome model
 
-The baseline is standardized logistic regression. The primary model is LightGBM
-with median imputation. Both predict every held-out snapshot. Metrics are
-snapshot-weighted and computed only on 2023-2024.
+LightGBM and a standardized logistic baseline predict `P(home win)`. Held-out
+snapshot-weighted results are:
 
 | Model | Brier | Log-loss | ECE raw | ECE isotonic |
 |---|---:|---:|---:|---:|
 | Logistic | 0.158759 | 0.472275 | 0.016083 | 0.044513 |
 | LightGBM | 0.158477 | 0.470038 | 0.015002 | 0.042103 |
 
-Isotonic calibration fit on 2022 makes all three held-out metrics worse. The raw
-models are better calibrated across this season shift; the negative result is
-retained rather than selecting a calibrator on the test set. Full counts and
-before/after metrics are in [metrics.md](metrics.md).
+Isotonic worsens both models across the season shift. The held-out reliability
+plot and one game replay are in `artifacts/reliability.png` and
+`artifacts/live_replay_2023_01_ARI_WAS.png`.
 
-![Held-out reliability curves](artifacts/reliability.png)
+## In-game event model
 
-## Replay and quotes
+Target: **Will the team possessing the ball at this pre-play snapshot score the
+next points before the game ends?** YES resolves when that team scores next. NO
+resolves when the opponent scores next or the game ends without another score.
 
-The pipeline replays a held-out game and converts the model probability into
-complementary home/away bid-ask quotes with a configurable half-spread.
+Labels come only from future end-of-play score changes. A scoring play is labeled
+from its own pre-play state; defensive scores resolve NO. The event module imports
+and subsets the existing `FeatureSet` without rebuilding or changing features.
+Tests assert current-play timing, end-game resolution, and exact feature equality.
 
-![Held-out live replay](artifacts/live_replay_2023_01_ARI_WAS.png)
+| Model | Brier | Log-loss | ECE raw | ECE isotonic |
+|---|---:|---:|---:|---:|
+| Logistic | 0.191122 | 0.560282 | 0.009172 | 0.005603 |
+| LightGBM | 0.180809 | 0.532783 | 0.007186 | 0.009947 |
 
-`quote_binary_contract` applies the same conversion to any supplied binary event
-probability. This repository models match outcome only; pricing a next-score or
-drive event still requires a separately trained event-probability model.
+The event test has 92,971 examples and a 64.98% YES rate. Isotonic helps logistic
+slightly but hurts LightGBM. Raw LightGBM is used for the quote demo; both raw and
+isotonic probabilities remain in the audit CSV.
+
+![Next-score reliability](artifacts/next_score_reliability.png)
+
+`quote_binary_contract` converts event probability into complementary YES/NO
+bid-ask quotes using the configured absolute half-spread. Example rows are in
+`artifacts/next_score_quotes_2023_01_ARI_WAS.csv`.
 
 ## Limitations
 
-No team-strength prior, market prior, injuries, personnel, weather, play clock,
-or explicit garbage-time regime is modeled. Overtime snapshots are excluded,
-though overtime outcomes label regulation states. Rows within a game are highly
-correlated, isotonic uses one season, and the quote demo omits latency, inventory,
-exposure limits, and market microstructure.
+Metrics weight snapshots, so long games and drives contribute more observations.
+There is no team-strength or market prior, injury/personnel input, weather, play
+clock, garbage-time regime, latency model, inventory control, or exposure limit.
+Other event markets need separate labels and evaluation. Choosing raw LightGBM
+after this test is research selection, not a second untouched validation.
