@@ -1,0 +1,21 @@
+sport: nfl
+data_source: fixture
+seasons: [2021, 2022, 2023]
+fixture_path: data/fixtures/nfl_pbp_fixture.csv
+raw_cache_dir: data/raw
+processed_dir: data/processed
+artifacts_dir: artifacts
+test_season: 2023
+calibration_method: isotonic
+random_state: 7
+quote_edge_bps: 150
+
+model:
+  lightgbm:
+    n_estimators: 80
+    learning_rate: 0.05
+    num_leaves: 15
+    min_child_samples: 20
+    subsample: 0.9
+    colsample_bytree: 0.9
+

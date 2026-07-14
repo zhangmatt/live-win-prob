@@ -1,0 +1,22 @@
+sport: nfl
+data_source: nflfastR
+seasons: [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024]
+train_seasons: [2015, 2016, 2017, 2018, 2019, 2020, 2021]
+calibration_seasons: [2022]
+test_seasons: [2023, 2024]
+fixture_path: data/fixtures/nfl_pbp_fixture.csv
+raw_cache_dir: data/raw
+processed_dir: data/processed
+artifacts_dir: artifacts
+calibration_method: isotonic
+random_state: 7
+quote_edge_bps: 150
+
+model:
+  lightgbm:
+    n_estimators: 260
+    learning_rate: 0.035
+    num_leaves: 31
+    min_child_samples: 250
+    subsample: 0.9
+    colsample_bytree: 0.9

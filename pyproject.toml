@@ -1,0 +1,20 @@
+[project]
+name = "live-win-prob"
+version = "0.1.0"
+description = "Point-in-time live win probability research pipeline for in-play pricing."
+requires-python = ">=3.10"
+dependencies = [
+  "certifi>=2024.0",
+  "lightgbm>=4.0",
+  "matplotlib>=3.8",
+  "numpy>=1.26",
+  "pandas>=2.0",
+  "pyarrow>=12.0",
+  "pyyaml>=6.0",
+  "scikit-learn>=1.4",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-q"
